@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechRetail — Tu Tienda Tecnológica</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #0c2340 60%, #0e3a5c 100%);
+      color: #fff;
+      padding: 5rem 2rem 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 70% 50%, rgba(14,165,233,.2) 0%, transparent 60%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 700px; margin: 0 auto; }
+    .hero-badge {
+      background: rgba(14,165,233,.2);
+      border: 1px solid rgba(14,165,233,.4);
+      color: #0ea5e9;
+      padding: .35rem 1.1rem;
+      border-radius: 99px;
+      font-size: .8rem; font-weight: 700;
+      display: inline-block; margin-bottom: 1.25rem;
+    }
+    .hero h1 { font-size: 3rem; font-weight: 900; line-height: 1.1; margin-bottom: 1rem; }
+    .hero h1 span { color: #0ea5e9; }
+    .hero p { font-size: 1.1rem; color: #94a3b8; margin-bottom: 2rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .stats-bar {
+      background: #0ea5e9; color: #fff;
+      padding: 1.1rem 2rem;
+      display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.6rem; font-weight: 900; }
+    .stat-label { font-size: .75rem; opacity: .85; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
+    .feature-card {
+      text-align: center; padding: 2rem 1.5rem;
+      border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; transition: all .2s;
+    }
+    .feature-card:hover { border-color: #0ea5e9; box-shadow: 0 4px 20px rgba(14,165,233,.1); }
+    .feature-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .feature-title { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: .4rem; }
+    .feature-desc { font-size: .85rem; color: #64748b; }
+    .cta-section {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff; text-align: center; padding: 4rem 2rem;
+    }
+    .cta-section h2 { font-size: 2rem; font-weight: 800; margin-bottom: .75rem; }
+    .cta-section p { opacity: .9; margin-bottom: 2rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Tech<span>Retail</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html" class="active">Inicio</a></li>
+    <li><a href="products.html">Productos</a></li>
+    <li><a href="cart.html">Carrito</a></li>
+    <li><a href="login.html">Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-right"></div>
+</nav>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">⚡ Orquestado con Docker Swarm</div>
+    <h1>La tecnología que <span>necesitas</span>,<br>siempre disponible</h1>
+    <p>Laptops, smartphones, audio y más. Alta disponibilidad con 3 réplicas activas en producción.</p>
+    <div class="hero-btns" id="heroBtns">
+      <a href="products.html"><button class="btn btn-primary btn-lg">Ver Productos →</button></a>
+      <a href="login.html"><button class="btn btn-lg" style="background:transparent;color:#fff;border:2px solid #475569;border-radius:10px;padding:1rem 2.2rem;font-weight:600;cursor:pointer">Crear Cuenta</button></a>
+    </div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">+1,200</div><div class="stat-label">Clientes Satisfechos</div></div>
+  <div class="stat"><div class="stat-num">3</div><div class="stat-label">Réplicas Activas</div></div>
+  <div class="stat"><div class="stat-num">99.9%</div><div class="stat-label">Uptime Garantizado</div></div>
+  <div class="stat"><div class="stat-num" id="prodCount">—</div><div class="stat-label">Productos en Catálogo</div></div>
+</div>
+
+<section class="section" style="background:#fff">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center">¿Por qué TechRetail?</h2>
+    <p class="section-sub" style="text-align:center">Infraestructura en la nube con Docker Swarm para máxima confiabilidad</p>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon">🚀</div><div class="feature-title">Alta Disponibilidad</div><div class="feature-desc">3 réplicas del frontend y 2 del backend garantizan servicio ininterrumpido.</div></div>
+      <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-title">Cache con Redis</div><div class="feature-desc">Consultas hasta 10x más rápidas gracias a caché inteligente en memoria.</div></div>
+      <div class="feature-card"><div class="feature-icon">🔒</div><div class="feature-title">Datos Seguros</div><div class="feature-desc">Docker Secrets protege credenciales. MySQL con persistencia garantizada.</div></div>
+      <div class="feature-card"><div class="feature-icon">📦</div><div class="feature-title">Escalado Dinámico</div><div class="feature-desc">El Swarm escala servicios automáticamente según la demanda.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Productos Destacados</h2>
+    <p class="section-sub" id="featuredSubtitle">Los más populares de nuestro catálogo</p>
+    <div class="grid-4" id="featuredGrid">
+      <div class="loading" style="grid-column:1/-1"><div class="spinner"></div> Cargando productos...</div>
+    </div>
+    <div style="text-align:center;margin-top:2rem">
+      <a href="products.html"><button class="btn btn-outline">Ver catálogo completo →</button></a>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="ctaSection">
+  <h2>¿Listo para comprar?</h2>
+  <p>Regístrate y obtén 10% de descuento en tu primera compra.</p>
+  <a href="login.html"><button class="btn btn-dark btn-lg">Crear cuenta gratis</button></a>
+</section>
+
+<footer>
+  <p>© 2025 <strong>TechRetail</strong> — Desplegado con Docker Swarm | TECSUP · Desarrollo de Soluciones en la Nube</p>
+</footer>
+
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  const loggedIn = Auth.isLoggedIn();
+  Auth.renderNav();
+  updateCartBadge();
+
+  // Adaptar hero y CTA según estado de sesión
+  if (loggedIn) {
+    const user = Auth.getUser();
+    document.getElementById('heroBtns').innerHTML = `
+      <a href="products.html"><button class="btn btn-primary btn-lg">Ver Productos →</button></a>
+      <a href="cart.html"><button class="btn btn-lg" style="background:transparent;color:#fff;border:2px solid #475569;border-radius:10px;padding:1rem 2.2rem;font-weight:600;cursor:pointer">Mi Carrito 🛒</button></a>`;
+    document.getElementById('ctaSection').innerHTML = `
+      <h2>Bienvenido, ${user.nombre.split(' ')[0]} 👋</h2>
+      <p>Explora el catálogo y agrega productos a tu carrito.</p>
+      <a href="products.html"><button class="btn btn-dark btn-lg">Ver todos los productos →</button></a>`;
+    document.getElementById('featuredSubtitle').textContent = 'Los más populares — agrega directamente al carrito';
+  } else {
+    document.getElementById('featuredSubtitle').innerHTML = 'Los más populares — <a href="login.html" style="color:#0ea5e9">inicia sesión</a> para comprar';
+  }
+
+  async function loadFeatured() {
+    const products = await Api.getProducts();
+    const grid = document.getElementById('featuredGrid');
+    document.getElementById('prodCount').textContent = products.length || '—';
+
+    const toShow = products.filter(p => p.destacado).slice(0, 4);
+    const final = toShow.length ? toShow : products.slice(0, 4);
+
+    if (!final.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">📦</div>
+        <h3>Sin productos disponibles</h3>
+        <p>El backend está iniciando, espera unos segundos y recarga.</p>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = final.map(p => `
+      <div class="product-card">
+        <div class="product-img">${categoryEmoji(p.categoria)}</div>
+        <div class="product-body">
+          <div class="product-category">${p.categoria || 'General'}</div>
+          <div class="product-name">${p.nombre}</div>
+          <div class="product-desc">${p.descripcion || ''}</div>
+        </div>
+        <div class="product-footer">
+          <div class="product-price">S/ ${parseFloat(p.precio).toFixed(2)}</div>
+          ${loggedIn
+            ? `<button class="btn btn-primary btn-sm" onclick='addToCart(${JSON.stringify(p)})'>🛒 Agregar</button>`
+            : `<a href="login.html"><button class="btn btn-outline btn-sm">Ver →</button></a>`
+          }
+        </div>
+      </div>`).join('');
+  }
+
+  function addToCart(p) { Cart.addItem(p); updateCartBadge(); }
+
+  loadFeatured();
+</script>
+</body>
+</html>

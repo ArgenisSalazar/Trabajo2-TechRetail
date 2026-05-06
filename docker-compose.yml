@@ -1,0 +1,247 @@
+version: "3.8"
+
+# ============================================================
+#  TechRetail — Docker Swarm Stack
+#  Desarrollo de Soluciones en la Nube | TECSUP 2025
+#  Servicios: frontend | backend | database | cache | visualizer
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Frontend — Nginx sirviendo la tienda TechRetail
+  # 3 réplicas + rolling update + health check
+  # ----------------------------------------------------------
+  frontend:
+    image: argenis2025/techretail-frontend:latest
+    ports:
+      - "80:80"
+    networks:
+      - techretail_net
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: any
+        delay: 5s
+        window: 120s
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+        reservations:
+          cpus: "0.1"
+          memory: 64M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------
+  # Backend — Node.js Express API (productos, órdenes, cache)
+  # 2 réplicas + Docker Secret para DB password
+  # ----------------------------------------------------------
+  backend:
+    image: argenis2025/techretail-backend:latest
+    networks:
+      - techretail_net
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_HOST=database
+      - DB_PORT=3306
+      - DB_USER=techretail
+      - DB_NAME=techretail_db
+      - REDIS_HOST=cache
+      - REDIS_PORT=6379
+      - REDIS_TTL=300
+    secrets:
+      - db_password
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+        reservations:
+          cpus: "0.2"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------
+  # Database — MySQL 8 con Docker Secret + init SQL
+  # Fijado al nodo Manager (persistencia de datos)
+  # ----------------------------------------------------------
+  database:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: techretail_db
+      MYSQL_USER: techretail
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+    networks:
+      - techretail_net
+    volumes:
+      - db_data:/var/lib/mysql
+    configs:
+      - source: mysql_init
+        target: /docker-entrypoint-initdb.d/init.sql
+    secrets:
+      - db_password
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      update_config:
+        parallelism: 1
+        delay: 30s
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 3
+        window: 180s
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.5"
+          memory: 256M
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ----------------------------------------------------------
+  # Cache — Redis 7 para cacheo de consultas del backend
+  # ----------------------------------------------------------
+  cache:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    networks:
+      - techretail_net
+    volumes:
+      - redis_data:/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+        reservations:
+          cpus: "0.1"
+          memory: 128M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  # ----------------------------------------------------------
+  # Visualizador — Portainer + dockersamples/visualizer
+  # Muestra el estado del Swarm en tiempo real
+  # Fijado al nodo Manager
+  # ----------------------------------------------------------
+  visualizer:
+    image: dockersamples/visualizer:stable
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - techretail_net
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+# ----------------------------------------------------------
+# Redes overlay — comunicación segura entre nodos del Swarm
+# ----------------------------------------------------------
+networks:
+  techretail_net:
+    driver: overlay
+    attachable: true
+    name: techretail_net
+
+# ----------------------------------------------------------
+# Volúmenes — persistencia de datos
+# ----------------------------------------------------------
+volumes:
+  db_data:
+    name: techretail_db_data
+  redis_data:
+    name: techretail_redis_data
+
+# ----------------------------------------------------------
+# Secrets — credenciales seguras (creadas antes del deploy)
+# ----------------------------------------------------------
+secrets:
+  db_password:
+    external: true
+
+# ----------------------------------------------------------
+# Configs — archivos de configuración no sensibles
+# ----------------------------------------------------------
+configs:
+  mysql_init:
+    external: true

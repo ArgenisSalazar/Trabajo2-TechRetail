@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Cuenta — TechRetail</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); min-height: 100vh; }
+    .auth-wrapper {
+      min-height: calc(100vh - 56px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .auth-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .auth-logo {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: #0ea5e9;
+      margin-bottom: 1.75rem;
+    }
+    .auth-logo span { color: #0f172a; }
+    .tabs {
+      display: flex;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 1.75rem;
+    }
+    .tab {
+      flex: 1;
+      padding: .65rem;
+      background: #f8fafc;
+      border: none;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      color: #64748b;
+      transition: all .2s;
+    }
+    .tab.active { background: #0ea5e9; color: #fff; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+    .success-panel .big-icon { font-size: 4rem; margin-bottom: 1rem; }
+    .success-panel h3 { font-size: 1.3rem; font-weight: 700; color: #0f172a; margin-bottom: .5rem; }
+    .success-panel p { color: #64748b; font-size: .9rem; margin-bottom: 1.5rem; }
+    .form-hint { font-size: .78rem; color: #94a3b8; margin-top: .25rem; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Tech<span>Retail</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="products.html">Productos</a></li>
+    <li><a href="cart.html">Carrito</a></li>
+    <li><a href="login.html" class="active">Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-right"></div>
+</nav>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-logo">Tech<span>Retail</span></div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+      <button class="tab" onclick="switchTab('register')">Crear Cuenta</button>
+    </div>
+
+    <!-- Login -->
+    <form class="auth-form active" id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" class="form-input" placeholder="tu@correo.com" required id="loginEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input type="password" class="form-input" placeholder="••••••••" required id="loginPassword">
+        <span class="form-hint">¿Olvidaste tu contraseña? <a href="#" style="color:#0ea5e9" onclick="showToast('Revisa tu correo para recuperar tu contraseña');return false">Recupérala aquí</a></span>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:.5rem">Ingresar a mi cuenta</button>
+      <p style="font-size:.78rem;color:#94a3b8;text-align:center;margin-top:1rem">
+        ¿No tienes cuenta? <a href="#" style="color:#0ea5e9" onclick="switchTab('register');return false">Regístrate gratis</a>
+      </p>
+    </form>
+
+    <!-- Register -->
+    <form class="auth-form" id="registerForm" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Nombre completo</label>
+        <input type="text" class="form-input" placeholder="Juan Pérez" required id="regNombre">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Correo electrónico</label>
+        <input type="email" class="form-input" placeholder="tu@correo.com" required id="regEmail">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contraseña</label>
+        <input type="password" class="form-input" placeholder="Mínimo 8 caracteres" required minlength="8" id="regPassword">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirmar contraseña</label>
+        <input type="password" class="form-input" placeholder="Repite tu contraseña" required id="regPassword2">
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:.6rem;margin-bottom:1.25rem">
+        <input type="checkbox" id="terms" required style="width:16px;height:16px;margin-top:3px;accent-color:#0ea5e9;flex-shrink:0">
+        <label for="terms" style="font-size:.82rem;color:#64748b;line-height:1.4">
+          Acepto los <a href="#" style="color:#0ea5e9">Términos de Servicio</a> y la <a href="#" style="color:#0ea5e9">Política de Privacidad</a>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Crear mi cuenta</button>
+      <p style="font-size:.78rem;color:#94a3b8;text-align:center;margin-top:1rem">
+        ¿Ya tienes cuenta? <a href="#" style="color:#0ea5e9" onclick="switchTab('login');return false">Inicia sesión</a>
+      </p>
+    </form>
+
+    <!-- Panel éxito -->
+    <div class="success-panel" id="successPanel">
+      <div class="big-icon">🎉</div>
+      <h3 id="successTitle">¡Bienvenido!</h3>
+      <p id="successMsg">Has ingresado correctamente.</p>
+      <a href="products.html"><button class="btn btn-primary">Ir a Productos →</button></a>
+    </div>
+  </div>
+</div>
+
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  // Si ya está logueado, ir directo a productos
+  if (Auth.isLoggedIn()) window.location.href = 'products.html';
+
+  Auth.renderNav();
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) =>
+      t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+    document.getElementById('successPanel').style.display = 'none';
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const nombre = email.split('@')[0];
+    Auth.login(nombre, email);
+    showSuccess(`¡Bienvenido de vuelta!`, `Sesión iniciada como ${email}`);
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const p1 = document.getElementById('regPassword').value;
+    const p2 = document.getElementById('regPassword2').value;
+    if (p1 !== p2) { showToast('Las contraseñas no coinciden', 'error'); return; }
+    const nombre = document.getElementById('regNombre').value;
+    const email = document.getElementById('regEmail').value;
+    Auth.login(nombre, email);
+    showSuccess(`¡Cuenta creada!`, `Bienvenido a TechRetail, ${nombre.split(' ')[0]}.`);
+  }
+
+  function showSuccess(title, msg) {
+    document.getElementById('loginForm').classList.remove('active');
+    document.getElementById('registerForm').classList.remove('active');
+    document.getElementById('successTitle').textContent = title;
+    document.getElementById('successMsg').textContent = msg;
+    document.getElementById('successPanel').style.display = 'block';
+    Auth.renderNav();
+  }
+</script>
+</body>
+</html>

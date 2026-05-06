@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrito — TechRetail</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .page-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 2.5rem 2rem;
+    }
+    .page-header h1 { font-size: 2rem; font-weight: 800; }
+    .page-header p { color: #94a3b8; margin-top: .4rem; }
+    .cart-layout {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 2rem;
+      align-items: start;
+    }
+    @media(max-width:900px) { .cart-layout { grid-template-columns: 1fr; } }
+    .cart-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      margin-bottom: 1rem;
+      transition: box-shadow .2s;
+    }
+    .cart-item:hover { box-shadow: 0 4px 16px rgba(0,0,0,.06); }
+    .cart-item-icon { font-size: 3rem; min-width: 60px; text-align: center; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 700; color: #0f172a; margin-bottom: .2rem; }
+    .cart-item-cat { font-size: .78rem; color: #64748b; }
+    .cart-item-price { font-size: 1.1rem; font-weight: 800; color: #0f172a; }
+    .qty-control { display: flex; align-items: center; gap: .5rem; }
+    .qty-btn {
+      width: 32px; height: 32px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .15s;
+      font-weight: 700;
+    }
+    .qty-btn:hover { border-color: #0ea5e9; color: #0ea5e9; }
+    .qty-num { font-weight: 700; min-width: 24px; text-align: center; }
+    .remove-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 1.2rem; padding: .25rem; }
+    .summary-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      position: sticky;
+      top: 80px;
+    }
+    .summary-title { font-size: 1.1rem; font-weight: 800; color: #0f172a; margin-bottom: 1.25rem; padding-bottom: .75rem; border-bottom: 1px solid #e2e8f0; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: .75rem; font-size: .9rem; color: #64748b; }
+    .summary-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 800; color: #0f172a; padding-top: .75rem; border-top: 2px solid #e2e8f0; margin-top: .5rem; }
+    .checkout-form { margin-top: 1.5rem; }
+    .form-divider { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin: 1.25rem 0 .75rem; }
+    .secure-badge { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: #10b981; margin-top: .75rem; justify-content: center; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">Tech<span>Retail</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Inicio</a></li>
+    <li><a href="products.html">Productos</a></li>
+    <li><a href="cart.html" class="active">Carrito</a></li>
+    <li><a href="login.html">Mi Cuenta</a></li>
+  </ul>
+  <div class="nav-right">
+    <a href="cart.html">
+      <button class="nav-cart-btn">🛒 Carrito <span class="cart-badge" style="display:none">0</span></button>
+    </a>
+    <a href="login.html"><button class="nav-user-btn">Ingresar</button></a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1>🛒 Mi Carrito</h1>
+    <p>Revisa tus productos y completa tu compra</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="cart-layout" id="cartLayout">
+      <div class="loading"><div class="spinner"></div> Cargando carrito...</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 <strong>TechRetail</strong> — Desplegado con Docker Swarm | TECSUP · Desarrollo de Soluciones en la Nube</p>
+</footer>
+
+<script src="js/cart.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/api.js"></script>
+<script>
+  if (!Auth.requireAuth()) { throw new Error('not logged in'); }
+  Auth.renderNav();
+
+  function renderCart() {
+    const items = Cart.getItems();
+    const layout = document.getElementById('cartLayout');
+    updateCartBadge();
+
+    if (!items.length) {
+      layout.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="icon">🛒</div>
+          <h3>Tu carrito está vacío</h3>
+          <p>Agrega productos desde el catálogo</p><br>
+          <a href="products.html"><button class="btn btn-primary">Ver Productos</button></a>
+        </div>`;
+      return;
+    }
+
+    const user = Auth.getUser();
+    const subtotal = Cart.getTotal();
+    const envio = subtotal > 500 ? 0 : 15;
+    const total = subtotal + envio;
+
+    layout.innerHTML = `
+      <div>
+        <h2 style="font-size:1.1rem;font-weight:700;color:#0f172a;margin-bottom:1rem">${items.length} producto(s) en tu carrito</h2>
+        ${items.map(item => `
+          <div class="cart-item">
+            <div class="cart-item-icon">${categoryEmoji(item.categoria)}</div>
+            <div class="cart-item-info">
+              <div class="cart-item-name">${item.nombre}</div>
+              <div class="cart-item-cat">${item.categoria || 'General'}</div>
+              <div class="cart-item-price" style="margin-top:.4rem">S/ ${(item.precio * item.qty).toFixed(2)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.75rem">
+              <div class="qty-control">
+                <button class="qty-btn" onclick="changeQty(${item.id}, ${item.qty - 1})">−</button>
+                <span class="qty-num">${item.qty}</span>
+                <button class="qty-btn" onclick="changeQty(${item.id}, ${item.qty + 1})">+</button>
+              </div>
+              <button class="remove-btn" onclick="removeItem(${item.id})" title="Eliminar">🗑️</button>
+            </div>
+          </div>`).join('')}
+        <button class="btn btn-outline btn-sm" onclick="clearCart()" style="margin-top:.5rem">🗑️ Vaciar carrito</button>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-title">Resumen del Pedido</div>
+        <div class="summary-row"><span>Subtotal (${Cart.getCount()} items)</span><span>S/ ${subtotal.toFixed(2)}</span></div>
+        <div class="summary-row"><span>Envío</span><span>${envio === 0 ? '<span style="color:#10b981">Gratis</span>' : 'S/ ' + envio.toFixed(2)}</span></div>
+        ${envio > 0 ? `<div style="font-size:.75rem;color:#0ea5e9;margin-bottom:.5rem">🚀 Compra S/ ${(500 - subtotal).toFixed(2)} más para envío gratis</div>` : ''}
+        <div class="summary-total"><span>Total</span><span>S/ ${total.toFixed(2)}</span></div>
+        <div class="checkout-form">
+          <div class="form-divider">Datos de Contacto</div>
+          <div class="form-group">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" class="form-input" id="emailInput" value="${user ? user.email : ''}" placeholder="tu@correo.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nombre completo</label>
+            <input type="text" class="form-input" id="nameInput" value="${user ? user.nombre : ''}" placeholder="Nombre y apellidos">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dirección de entrega</label>
+            <input type="text" class="form-input" id="addressInput" placeholder="Av. Principal 123, Lima">
+          </div>
+          <button class="btn btn-primary btn-full btn-lg" style="margin-top:.5rem" onclick="checkout()">
+            Confirmar Pedido →
+          </button>
+          <div class="secure-badge">🔒 Pago 100% seguro y encriptado</div>
+        </div>
+      </div>`;
+  }
+
+  function changeQty(id, qty) { Cart.updateQty(id, qty); renderCart(); }
+  function removeItem(id) { Cart.removeItem(id); renderCart(); showToast('Producto eliminado', 'error'); }
+  function clearCart() { if (confirm('¿Vaciar todo el carrito?')) { Cart.clear(); renderCart(); } }
+
+  async function checkout() {
+    const items = Cart.getItems();
+    if (!items.length) return;
+    const email = document.getElementById('emailInput').value;
+    const name = document.getElementById('nameInput').value;
+    if (!email || !name) { showToast('Completa tus datos de contacto', 'error'); return; }
+    const btn = document.querySelector('.btn-primary.btn-full');
+    btn.textContent = 'Procesando...'; btn.disabled = true;
+    let allOk = true;
+    for (const item of items) {
+      const res = await Api.createOrder(item.id, item.qty, email);
+      if (!res.ok) allOk = false;
+    }
+    if (allOk) {
+      Cart.clear();
+      showToast('✓ ¡Pedido confirmado!');
+      setTimeout(() => {
+        document.getElementById('cartLayout').innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;text-align:center">
+            <div class="icon">✅</div>
+            <h3>¡Pedido realizado con éxito!</h3>
+            <p>Confirmación enviada a <strong>${email}</strong></p><br>
+            <a href="products.html"><button class="btn btn-primary">Seguir comprando</button></a>
+          </div>`;
+      }, 1500);
+    } else {
+      showToast('Error al procesar. Intenta de nuevo.', 'error');
+      btn.textContent = 'Confirmar Pedido →'; btn.disabled = false;
+    }
+  }
+
+  renderCart();
+</script>
+</body>
+</html>
